@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistem Amanah RW 32 | KKN UPY 50</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #10b981;
+        --primary-light: #34d399;
+        --primary-dark: #0ca678;
+        --secondary: #0f172a;
+        --accent: #f59e0b;
+        --white: #ffffff;
+        --slate-50: #f8fafc;
+        --slate-100: #f1f5f9;
+        --slate-200: #e2e8f0;
+        --slate-800: #1e293b;
+        --text-light: #64748b;
+        --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.04);
+        --shadow-md: 0 10px 30px -8px rgba(0, 0, 0, 0.08);
+        --shadow-lg: 0 20px 50px -15px rgba(16, 185, 129, 0.2);
+        --radius-xl: 28px;
+        --transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+      }
+
+      /* FITUR BARU: SPLASH SCREEN CSS */
+      #initial-loader {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--secondary);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        color: white;
+        transition:
+          opacity 0.8s ease,
+          visibility 0.8s;
+      }
+
+      .mosque-animation {
+        position: relative;
+        width: 120px;
+        height: 100px;
+        margin-bottom: 30px;
+        perspective: 1000px;
+      }
+
+      .dome {
+        width: 60px;
+        height: 35px;
+        background: var(--primary);
+        border-radius: 60px 60px 0 0;
+        position: absolute;
+        bottom: 30px;
+        left: 30px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        animation: pulseDome 2s infinite;
+      }
+
+      .tower {
+        width: 12px;
+        height: 65px;
+        background: var(--primary-light);
+        position: absolute;
+        bottom: 0;
+        box-shadow: 5px 0 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .tower-left {
+        left: 10px;
+        animation: towerRise 1s ease-out;
+      }
+      .tower-right {
+        right: 10px;
+        animation: towerRise 1.2s ease-out;
+      }
+
+      .loader-text {
+        text-align: center;
+      }
+      .loader-text h2 {
+        letter-spacing: 5px;
+        font-weight: 800;
+        color: var(--primary);
+        margin-bottom: 8px;
+        font-size: 1.5rem;
+      }
+      .loader-text p {
+        font-size: 0.85rem;
+        color: #94a3b8;
+        letter-spacing: 2px;
+        font-weight: 600;
+      }
+
+      @keyframes pulseDome {
+        0%,
+        100% {
+          transform: scale(1) translateZ(0);
+        }
+        50% {
+          transform: scale(1.05) translateZ(20px);
+        }
+      }
+
+      @keyframes towerRise {
+        from {
+          height: 0;
+          transform: translateZ(-50px);
+        }
+        to {
+          height: 65px;
+          transform: translateZ(0);
+        }
+      }
+
+      /* CSS ASLI TANPA PERUBAHAN */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background: linear-gradient(135deg, #f0fdfa 0%, #e6f7f3 100%);
+        color: var(--secondary);
+        min-height: 100vh;
+        overflow-x: hidden;
+        line-height: 1.6;
+      }
+
+      .hero-section {
+        background: linear-gradient(120deg, #0f172a 0%, #1e293b 100%);
+        padding: 6rem 1.5rem 10rem;
+        text-align: center;
+        color: var(--white);
+        position: relative;
+        clip-path: ellipse(140% 100% at 50% 0%);
+        overflow: hidden;
+      }
+
+      .hero-section::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(
+          circle,
+          rgba(16, 185, 129, 0.1) 0%,
+          transparent 70%
+        );
+        animation: rotate 60s linear infinite;
+        z-index: 0;
+      }
+
+      @keyframes rotate {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .kkn-badge {
+        background: rgba(16, 185, 129, 0.2);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        color: var(--primary-light);
+        padding: 8px 24px;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 2.25rem;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        animation: slideDown 0.8s ease-out;
+        z-index: 1;
+        position: relative;
+      }
+
+      .hero-section h1 {
+        font-size: clamp(2.25rem, 6vw, 3.5rem);
+        font-weight: 800;
+        letter-spacing: -1.5px;
+        line-height: 1.1;
+        margin-bottom: 1.5rem;
+        background: linear-gradient(to right, #ecfdf5, #a7f3d0);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: fadeIn 1s ease-out;
+        z-index: 1;
+        position: relative;
+      }
+
+      .hero-section p {
+        font-size: clamp(1rem, 2.5vw, 1.125rem);
+        color: #cbd5e1;
+        max-width: 680px;
+        margin: 0 auto;
+        line-height: 1.7;
+        animation: fadeIn 1.2s ease-out;
+        z-index: 1;
+        position: relative;
+      }
+
+      .main-container {
+        max-width: 1100px;
+        margin: -6rem auto 4rem;
+        padding: 0 1.5rem;
+        position: relative;
+        z-index: 2;
+      }
+
+      .grid-menu {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2.5rem;
+      }
+
+      .menu-card {
+        background: var(--white);
+        border-radius: var(--radius-xl);
+        padding: 2.75rem 2.25rem;
+        text-decoration: none;
+        color: inherit;
+        border: 1px solid var(--slate-200);
+        box-shadow: var(--shadow-md);
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        backdrop-filter: blur(10px);
+      }
+
+      .menu-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: var(--primary);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s ease;
+        z-index: 1;
+      }
+
+      .menu-card:hover {
+        transform: translateY(-10px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--primary);
+      }
+
+      .menu-card:hover::before {
+        transform: scaleX(1);
+      }
+
+      .card-icon-wrapper {
+        width: 72px;
+        height: 72px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        margin-bottom: 2rem;
+        position: relative;
+        z-index: 2;
+      }
+
+      .bg-green {
+        background: #ecfdf5;
+        color: var(--primary);
+      }
+      .bg-amber {
+        background: #fffbeb;
+        color: var(--accent);
+      }
+
+      .menu-card h3 {
+        font-size: 1.55rem;
+        font-weight: 700;
+        margin-bottom: 1.25rem;
+        color: var(--secondary);
+      }
+
+      .menu-card p {
+        font-size: 1rem;
+        color: var(--text-light);
+        line-height: 1.75;
+        margin-bottom: 2rem;
+        flex: 1;
+      }
+
+      .btn-enter {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        margin-top: auto;
+        color: var(--primary);
+        transition:
+          gap 0.3s ease,
+          color 0.3s ease;
+      }
+
+      .menu-card:hover .btn-enter {
+        gap: 16px;
+        color: var(--primary-dark);
+      }
+
+      .info-bar {
+        margin-top: 4rem;
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-radius: 24px;
+        padding: 2rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 2rem;
+        border: 1px solid rgba(226, 232, 240, 0.6);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .info-item h4 {
+        font-size: 0.8rem;
+        color: var(--text-light);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 6px;
+      }
+      .info-item p {
+        font-weight: 700;
+        color: var(--secondary);
+        font-size: 1.05rem;
+      }
+
+      footer {
+        text-align: center;
+        padding: 3rem 1.5rem 2rem;
+        color: var(--text-light);
+        font-size: 0.95rem;
+        line-height: 1.6;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(25px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-25px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .hero-section {
+          padding: 4rem 1.25rem 8rem;
+          clip-path: ellipse(160% 100% at 50% 0%);
+        }
+        .main-container {
+          margin-top: -4rem;
+        }
+        .grid-menu {
+          grid-template-columns: 1fr;
+        }
+        .info-bar {
+          flex-direction: column;
+          gap: 1.5rem;
+        }
+        .hero-section h1 {
+          font-size: clamp(1.875rem, 8vw, 2.75rem);
+          letter-spacing: -1px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="initial-loader">
+      <div class="mosque-animation">
+        <div class="tower tower-left"></div>
+        <div class="dome"></div>
+        <div class="tower tower-right"></div>
+      </div>
+      <div class="loader-text">
+        <h2>MUSHOLA AL-JIHAD</h2>
+        <p>KKN UPY KELOMPOK 50</p>
+      </div>
+    </div>
+
+    <section class="hero-section">
+      <div class="kkn-badge">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="12" cy="8" r="7"></circle>
+          <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+        </svg>
+        KKN UPY KELOMPOK 50
+      </div>
+      <h1>Layanan Digital Syariah<br />RW 32 Kulon Progo</h1>
+      <p>
+        Portal manajemen terpadu yang dibangun untuk kemaslahatan jamaah Mushola
+        Al-Jihad dan seluruh warga RW 32.
+      </p>
+    </section>
+
+    <main class="main-container">
+      <div class="grid-menu">
+        <a href="simpan_pinjam.html" class="menu-card">
+          <div class="card-icon-wrapper bg-green">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="28"
+              height="28"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"
+              ></path>
+              <rect x="8" y="2" width="8" height="4" rx="1"></rect>
+              <path d="M12 18v-6"></path>
+              <path d="M9 14h6"></path>
+            </svg>
+          </div>
+          <h3>Simpan Pinjam Syariah</h3>
+          <p>
+            Kelola tabungan warga dan pembiayaan syariah tanpa riba dengan
+            sistem otomatisasi Excel terintegrasi.
+          </p>
+          <div class="btn-enter">Buka Aplikasi →</div>
+        </a>
+
+        <a href="qurban.html" class="menu-card">
+          <div class="card-icon-wrapper bg-amber">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="28"
+              height="28"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"
+              ></path>
+              <path d="M12 8v8"></path>
+              <path d="M8 12h8"></path>
+            </svg>
+          </div>
+          <h3>Tabungan Qurban</h3>
+          <p>
+            Rencanakan ibadah qurban Mushola Al-Jihad lebih dini dengan tabungan
+            terjadwal bagi setiap keluarga.
+          </p>
+          <div class="btn-enter" style="color: var(--accent)">
+            Buka Aplikasi →
+          </div>
+        </a>
+      </div>
+
+      <div class="info-bar">
+        <div class="info-item">
+          <h4>Lokasi KKN</h4>
+          <p>Kulon Progo, DIY</p>
+        </div>
+        <div class="info-item">
+          <h4>Afiliasi</h4>
+          <p>Mushola Al-Jihad</p>
+        </div>
+        <div class="info-item">
+          <h4>Universitas</h4>
+          <p>Universitas PGRI Yogyakarta</p>
+        </div>
+      </div>
+
+      <footer>
+        <p>
+          &copy; 2026 KKN UPY 50. Dikembangkan untuk RW 32 Kluwih Tengah,
+          Padukuhan Kluwih.
+        </p>
+      </footer>
+    </main>
+
+    <script>
+      window.addEventListener("load", () => {
+        setTimeout(() => {
+          const loader = document.getElementById("initial-loader");
+          loader.style.opacity = "0";
+          loader.style.visibility = "hidden";
+        }, 2500);
+      });
+    </script>
+  </body>
+</html>

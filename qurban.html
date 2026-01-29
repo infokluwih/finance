@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tabungan Qurban | Mushola Al-Jihad</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      :root {
+        --q-primary: #f59e0b;
+        --q-primary-dark: #b45309;
+        --q-bg: #fdfcfb;
+        --q-card: #ffffff;
+        --q-slate: #0f172a;
+      }
+      #splash-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--q-slate);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        color: white;
+        transition:
+          opacity 0.8s ease,
+          visibility 0.8s;
+      }
+      .spinner-q {
+        width: 45px;
+        height: 45px;
+        border: 4px solid rgba(245, 158, 11, 0.1);
+        border-top: 4px solid var(--q-primary);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 20px auto;
+      }
+      .app-wrapper {
+        opacity: 0;
+        transform: scale(0.98);
+        transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .app-wrapper.visible {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .progress-container {
+        width: 100%;
+        background: #f1f5f9;
+        border-radius: 100px;
+        height: 10px;
+        margin-top: 8px;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+      }
+      .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #10b981, #34d399);
+        border-radius: 100px;
+        transition: width 1s ease-in-out;
+      }
+      .section-title {
+        font-size: 1.1rem;
+        font-weight: 800;
+        margin: 25px 0 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      details summary {
+        list-style: none;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      details summary::-webkit-details-marker {
+        display: none;
+      }
+      .member-list-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px dashed #eee;
+        font-size: 0.85rem;
+      }
+      .action-btns {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+      }
+      .btn-edit-q {
+        background: #eff6ff;
+        color: #2563eb;
+        border: none;
+        padding: 5px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body style="background-color: var(--q-bg)">
+    <div id="splash-screen">
+      <div class="splash-content" style="text-align: center">
+        <div style="color: var(--q-primary); margin-bottom: 20px">
+          <i data-lucide="beef" size="56"></i>
+        </div>
+        <h2 style="letter-spacing: 4px; font-weight: 800">MUSHOLA AL-JIHAD</h2>
+        <p
+          style="
+            color: #94a3b8;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+          "
+        >
+          Tabungan Qurban Barokah
+        </p>
+        <div class="spinner-q"></div>
+        <div
+          style="
+            margin-top: 20px;
+            font-weight: 700;
+            color: var(--q-primary);
+            font-size: 0.9rem;
+          "
+        >
+          KKN UPY KELOMPOK 50
+        </div>
+      </div>
+    </div>
+    <button class="mobile-toggle" onclick="toggleSidebar()">
+      <i data-lucide="menu"></i>
+    </button>
+    <div class="app-wrapper" id="mainApp">
+      <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+      <aside class="sidebar" id="sidebar" style="background: var(--q-slate)">
+        <div class="sidebar-header">
+          <div class="logo-box" style="background: var(--q-primary)">
+            <i data-lucide="beef"></i>
+          </div>
+          <div class="logo-text">
+            <span class="title">RW 32</span>
+            <span class="subtitle">Tabungan Qurban</span>
+          </div>
+        </div>
+        <nav class="nav-list">
+          <div class="nav-link active">
+            <i data-lucide="layout-dashboard"></i> Dashboard
+          </div>
+          <div
+            class="nav-link"
+            onclick="
+              document.getElementById('uploadExcel').click();
+              closeSidebar();
+            "
+          >
+            <i data-lucide="file-up"></i> Import Data
+          </div>
+          <div
+            class="nav-link"
+            onclick="
+              exportExcel();
+              closeSidebar();
+            "
+          >
+            <i data-lucide="file-down"></i> Export Excel
+          </div>
+          <div
+            class="nav-link"
+            onclick="window.location.href = 'index.html'"
+            style="margin-top: 2rem; opacity: 0.7"
+          >
+            <i data-lucide="home"></i> Landing Page
+          </div>
+        </nav>
+        <input
+          type="file"
+          id="uploadExcel"
+          accept=".xlsx, .xls"
+          style="display: none"
+        />
+      </aside>
+      <main class="main-body">
+        <header class="main-header">
+          <h1 style="font-weight: 800; color: var(--q-slate)">
+            Program Tabungan Qurban
+          </h1>
+          <p id="currentDate" style="font-weight: 500"></p>
+        </header>
+        <section class="stat-container">
+          <div class="stat-card">
+            <div
+              class="icon-circle"
+              style="background: #eff6ff; color: #2563eb"
+            >
+              <i data-lucide="users"></i>
+            </div>
+            <div class="stat-val">
+              <small>Total Peserta</small>
+              <h2 id="totalPeserta">0</h2>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div
+              class="icon-circle"
+              style="background: #fffbeb; color: #d97706"
+            >
+              <i data-lucide="coins"></i>
+            </div>
+            <div class="stat-val">
+              <small>Dana Terkumpul</small>
+              <h2 id="totalTerkumpul">0</h2>
+            </div>
+          </div>
+          <div
+            class="stat-card primary"
+            style="background: var(--q-slate); border: none"
+          >
+            <div
+              class="icon-circle"
+              style="background: var(--q-primary); color: var(--q-slate)"
+            >
+              <i data-lucide="check-circle-2"></i>
+            </div>
+            <div class="stat-val">
+              <small style="color: #94a3b8">Warga Siap Qurban</small>
+              <h2 id="totalSiap" style="color: var(--q-primary)">0</h2>
+            </div>
+          </div>
+        </section>
+        <div class="grid-content">
+          <div class="card-action">
+            <h3 style="margin-bottom: 1.5rem; font-weight: 800">
+              Setoran Tabungan
+            </h3>
+            <div class="form-item">
+              <label>Nama Warga (Sesuai Data)</label>
+              <input
+                type="text"
+                id="inputNama"
+                placeholder="Ketik nama lengkap..."
+                autocomplete="off"
+              />
+            </div>
+            <div class="form-item">
+              <label>Pilihan Qurban</label>
+              <select
+                id="pilihanQurban"
+                onchange="updateTargetInput()"
+                style="
+                  width: 100%;
+                  padding: 12px;
+                  border: 2px solid #f1f5f9;
+                  border-radius: 12px;
+                  font-family: inherit;
+                "
+              >
+                <option value="Sapi (1/7)">Sapi (1/7 Bagian)</option>
+                <option value="Kambing">Kambing</option>
+                <option value="Domba">Domba</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div
+              class="form-item"
+              id="containerGroupSelect"
+              style="display: none"
+            >
+              <label>Kelompok Sapi</label>
+              <select
+                id="selectKelompok"
+                style="
+                  width: 100%;
+                  padding: 12px;
+                  border: 2px solid #f1f5f9;
+                  border-radius: 12px;
+                  font-family: inherit;
+                "
+              >
+                <option value="">-- Pilih Kelompok (Opsional) --</option>
+              </select>
+            </div>
+            <div class="form-item" id="containerTarget">
+              <label>Target Dana (Rp)</label>
+              <input
+                type="text"
+                id="targetNominal"
+                value="2.500.000"
+                onkeyup="formatInput(this)"
+              />
+            </div>
+            <div class="form-item">
+              <label>Nominal Setoran (Rp)</label>
+              <div class="input-icon-wrapper">
+                <span class="currency-label">Rp</span>
+                <input
+                  type="text"
+                  id="inputNominal"
+                  class="input-currency"
+                  placeholder="0"
+                  onkeyup="formatInput(this)"
+                />
+              </div>
+            </div>
+            <button
+              onclick="prosesTabungan()"
+              class="btn-submit"
+              style="background: var(--q-primary)"
+            >
+              Simpan Setoran
+            </button>
+          </div>
+          <div class="card-data">
+            <div class="table-tools">
+              <h3 style="font-weight: 800">Data Progress</h3>
+              <button
+                onclick="buatKelompokBaru()"
+                class="btn-submit"
+                style="
+                  width: auto;
+                  padding: 10px 20px;
+                  background: var(--q-slate);
+                  font-size: 0.8rem;
+                  border-radius: 12px;
+                "
+              >
+                + Buat Kelompok Sapi
+              </button>
+            </div>
+            <div class="section-title" style="color: var(--q-primary-dark)">
+              <i data-lucide="users-2"></i> Kelompok Sapi
+            </div>
+            <div class="table-container">
+              <table id="tabelKelompok">
+                <thead>
+                  <tr>
+                    <th>Kelompok</th>
+                    <th>Total Saldo</th>
+                    <th>Progress</th>
+                    <th style="text-align: center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelKelompokBody"></tbody>
+              </table>
+            </div>
+            <div class="section-title" style="color: #10b981">
+              <i data-lucide="user"></i> Tabungan Individu
+            </div>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama Warga</th>
+                    <th>Saldo</th>
+                    <th>Progress</th>
+                    <th style="text-align: center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelBody"></tbody>
+              </table>
+            </div>
+            <div class="section-title" style="color: #64748b; margin-top: 2rem">
+              <i data-lucide="history"></i> Riwayat 10 Transaksi Terakhir
+            </div>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>Nama</th>
+                    <th>Nominal</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelRiwayatBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script src="qurban_script.js"></script>
+    <script>
+      lucide.createIcons();
+      document.getElementById("currentDate").innerText =
+        new Date().toLocaleDateString("id-ID", {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+      window.addEventListener("load", () => {
+        setTimeout(() => {
+          const splash = document.getElementById("splash-screen");
+          const app = document.getElementById("mainApp");
+          splash.style.opacity = "0";
+          splash.style.visibility = "hidden";
+          app.classList.add("visible");
+        }, 2000);
+      });
+      function toggleSidebar() {
+        document.getElementById("sidebar").classList.toggle("active");
+        document.querySelector(".sidebar-overlay").classList.toggle("active");
+      }
+      function closeSidebar() {
+        document.getElementById("sidebar").classList.remove("active");
+        document.querySelector(".sidebar-overlay").classList.remove("active");
+      }
+    </script>
+  </body>
+</html>

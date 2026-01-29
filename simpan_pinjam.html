@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistem Amanah RW 32</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      #splash-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #0f172a;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        color: white;
+        transition:
+          opacity 0.8s ease,
+          visibility 0.8s;
+      }
+      .moon-icon {
+        color: #10b981;
+        margin-bottom: 20px;
+        animation: pulse 2s infinite;
+      }
+      .spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid rgba(16, 185, 129, 0.1);
+        border-top: 4px solid #10b981;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 20px auto;
+      }
+      .kkn-tag {
+        margin-top: 20px;
+        font-weight: 700;
+        color: #10b981;
+        letter-spacing: 1px;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 0.5;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.1);
+        }
+      }
+      .app-wrapper {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 1s ease-out;
+      }
+      .app-wrapper.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="splash-screen">
+      <div class="splash-content" style="text-align: center">
+        <div class="moon-icon"><i data-lucide="moon" size="48"></i></div>
+        <h2 style="letter-spacing: 3px; margin-bottom: 5px">
+          MUSHOLA AL-JIHAD
+        </h2>
+        <p style="color: #94a3b8; font-size: 0.9rem">
+          Menyiapkan Data Amanah...
+        </p>
+        <div class="spinner"></div>
+        <div class="kkn-tag">KKN UPY KELOMPOK 50</div>
+      </div>
+    </div>
+
+    <button class="mobile-toggle" onclick="toggleSidebar()">
+      <i data-lucide="menu"></i>
+    </button>
+
+    <div class="app-wrapper" id="mainApp">
+      <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <div class="logo-box"><i data-lucide="shield-check"></i></div>
+          <div class="logo-text">
+            <span class="title">RW 32</span>
+            <span class="subtitle">Sistem Syariah</span>
+          </div>
+        </div>
+        <nav class="nav-list">
+          <div class="nav-link active" onclick="closeSidebar()">
+            <i data-lucide="layout-dashboard"></i> Dashboard
+          </div>
+          <div
+            class="nav-link"
+            onclick="
+              document.getElementById('uploadExcel').click();
+              closeSidebar();
+            "
+          >
+            <i data-lucide="file-up"></i> Import Data
+          </div>
+          <div
+            class="nav-link"
+            onclick="
+              exportExcel();
+              closeSidebar();
+            "
+          >
+            <i data-lucide="file-down"></i> Export Excel
+          </div>
+          <div
+            class="nav-link"
+            onclick="window.location.href = 'index.html'"
+            style="margin-top: 2rem; opacity: 0.7"
+          >
+            <i data-lucide="home"></i> Landing Page
+          </div>
+        </nav>
+        <input
+          type="file"
+          id="uploadExcel"
+          accept=".xlsx, .xls"
+          style="display: none"
+        />
+      </aside>
+
+      <main class="main-body">
+        <header class="main-header">
+          <h1>Portal Keuangan</h1>
+          <p id="currentDate"></p>
+        </header>
+
+        <section class="stat-container">
+          <div class="stat-card">
+            <div class="icon-circle bg-green">
+              <i data-lucide="trending-up"></i>
+            </div>
+            <div class="stat-val">
+              <small>Simpanan</small>
+              <h2 id="totalMasuk">0</h2>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="icon-circle bg-red">
+              <i data-lucide="trending-down"></i>
+            </div>
+            <div class="stat-val">
+              <small>Penarikan</small>
+              <h2 id="totalKeluar">0</h2>
+            </div>
+          </div>
+          <div class="stat-card primary">
+            <div class="icon-circle bg-white"><i data-lucide="wallet"></i></div>
+            <div class="stat-val">
+              <small>Saldo Kas</small>
+              <h2 id="totalSaldo">0</h2>
+            </div>
+          </div>
+        </section>
+
+        <div class="grid-content">
+          <div class="card-action">
+            <h3>Transaksi Baru</h3>
+            <div class="form-item">
+              <label>Nama Warga</label>
+              <input
+                type="text"
+                id="inputNama"
+                placeholder="Cari/Input nama..."
+                autocomplete="off"
+              />
+            </div>
+            <div class="form-item">
+              <label>Nominal</label>
+              <div class="input-icon-wrapper">
+                <span class="currency-label">Rp</span>
+                <input
+                  type="text"
+                  id="inputNominal"
+                  class="input-currency"
+                  placeholder="0"
+                  onkeyup="formatInput(this)"
+                />
+              </div>
+            </div>
+            <div class="form-item">
+              <label>Tipe</label>
+              <div class="toggle-group">
+                <input
+                  type="radio"
+                  id="typeMasuk"
+                  name="type"
+                  value="masuk"
+                  checked
+                />
+                <label for="typeMasuk">Simpan</label>
+                <input
+                  type="radio"
+                  id="typeKeluar"
+                  name="type"
+                  value="keluar"
+                />
+                <label for="typeKeluar">Tarik</label>
+              </div>
+            </div>
+            <button onclick="prosesTransaksi()" class="btn-submit">
+              Simpan
+            </button>
+          </div>
+
+          <div class="card-data">
+            <div class="table-tools">
+              <h3>Daftar Warga</h3>
+              <div class="search-bar">
+                <i data-lucide="search"></i>
+                <input
+                  type="text"
+                  id="cariWarga"
+                  placeholder="Cari..."
+                  onkeyup="cariData()"
+                />
+              </div>
+            </div>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama</th>
+                    <th>Masuk</th>
+                    <th>Keluar</th>
+                    <th>Saldo</th>
+                    <th style="text-align: center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-data" style="margin-top: 2rem; border-radius: 28px">
+          <div class="table-tools">
+            <h3 style="font-weight: 800">
+              <i data-lucide="history"></i> Riwayat Transaksi Lengkap
+            </h3>
+          </div>
+          <div
+            class="table-container"
+            style="max-height: 400px; overflow-y: auto"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Nama Warga</th>
+                  <th>Tipe</th>
+                  <th>Nominal</th>
+                </tr>
+              </thead>
+              <tbody id="tabelRiwayatBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+      lucide.createIcons();
+      document.getElementById("currentDate").innerText =
+        new Date().toLocaleDateString("id-ID", {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+      window.addEventListener("load", () => {
+        setTimeout(() => {
+          const splash = document.getElementById("splash-screen");
+          const app = document.getElementById("mainApp");
+          splash.style.opacity = "0";
+          splash.style.visibility = "hidden";
+          app.classList.add("visible");
+        }, 2000);
+      });
+      function toggleSidebar() {
+        document.getElementById("sidebar").classList.toggle("active");
+        document.querySelector(".sidebar-overlay").classList.toggle("active");
+      }
+      function closeSidebar() {
+        document.getElementById("sidebar").classList.remove("active");
+        document.querySelector(".sidebar-overlay").classList.remove("active");
+      }
+    </script>
+  </body>
+</html>
